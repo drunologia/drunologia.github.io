@@ -5,4 +5,4 @@
 
 - `index.html` — сайт (GitHub Pages).
 - `supabase.sql` — таблицы и права доступа.
-- `supabase/functions/steam-auth` — проверка входа через Steam.
+- `supabase/functions/steam-auth` — проверка входа чечрез Steam.
