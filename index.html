@@ -30,7 +30,8 @@ h2{text-align:center;font-size:13px;letter-spacing:2px;text-transform:uppercase;
 .case:hover{transform:translateY(-5px)}
 .case .t{font-weight:700;text-transform:uppercase;font-size:13px}
 .case .n{font-size:11px;color:#68708a}
-.case img{width:190px;height:155px;object-fit:contain;filter:drop-shadow(0 8px 14px #000)}
+.case img{width:210px;height:auto;margin:14px 0 6px}
+.cv,.case img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
 .price{display:inline-block;border:1px solid #ff8a1f;color:#ff8a1f;padding:2px 12px;border-radius:3px;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
 .it{position:relative;background:linear-gradient(160deg,#1b2030,#232847);border-bottom:3px solid var(--c);padding:8px;height:140px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
@@ -234,7 +235,7 @@ let rs=0;function confirmReset(){if(++rs<2){toast('Нажмите ещё раз 
 function casePage(id){
  const c=CASES.find(x=>x.id==id);if(!c)return home();
  const items=prep(c).map(x=>({name:x.n,r:x.r,price:x.p,ch:x.ch})).sort((a,b)=>a.price-b.price);
- $('#app').innerHTML=`<h1>«${c.name}»</h1><div class="center"><img src="${caseImg(c)}" style="height:160px"></div>
+ $('#app').innerHTML=`<h1>«${c.name}»</h1><div class="center"><img class="cv" src="${caseImg(c)}" style="height:160px"></div>
  <div id="roll"><div id="strip"></div></div>
  <div class="row"><select id="cnt"><option>1</option><option>2</option><option>3</option><option>5</option></select>
  <button class="btn" id="open">Открыть за ${fmt(c.price)}</button><button class="btn dark" id="fast">Быстро</button></div>
@@ -276,11 +277,11 @@ function inv(){
 
 /* ======== АПГРЕЙД ======== */
 let upSel=[],upTarget=null;
-function allSkins(){const out=[];CASES.forEach(c=>c.items.forEach(([n,r,fb])=>{WEARS.forEach(w=>{if(!out.find(o=>o.name==n&&o.wear==w[1]))out.push({name:n,r,wear:w[1],wearFull:w[0],price:priceOf(n,w[0],fb)})})}));return out.sort((a,b)=>a.price-b.price)}
+let _all=null;function allSkins(){if(_all)return _all;const m=new Map();CASES.forEach(c=>{const pool=new Set(prep(c).map(x=>x.n));c.items.forEach(([n,r,fb])=>{if(!pool.has(n))return;WEARS.forEach(w=>{const k=n+'|'+w[1];if(!m.has(k))m.set(k,{name:n,r,wear:w[1],wearFull:w[0],price:priceOf(n,w[0],fb)})})})});return _all=[...m.values()].sort((a,b)=>a.price-b.price)}
 function upgrade(){
  const sel=S.inv.filter(i=>upSel.includes(i.id));const val=sel.reduce((a,b)=>a+b.price,0);
  const ch=upTarget&&val?Math.min(95,val/upTarget.price*95):0;
- const targets=allSkins().filter(s=>s.price>val*1.05).slice(0,60);
+ const targets=allSkins().filter(s=>s.price>Math.max(val,1)*1.1&&(!val||s.price<=val*40)).slice(0,60);
  $('#app').innerHTML=`<h1>Модернизация оружия</h1>
  <div class="up"><div class="panel slot center"><p>Выберите до 6 предметов</p><div class="grid" style="margin-top:10px">${sel.map(i=>card(i)).join('')}</div><p style="margin-top:8px">Сумма: <b>${fmt(val)}</b></p></div>
  <div><div class="ring" id="ring" style="--ch:${ch}" data-t="${ch.toFixed(1)}%"><div class="arrow" id="arr"></div></div>
